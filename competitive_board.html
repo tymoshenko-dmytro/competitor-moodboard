@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Competitor Moodboard · Palabra.ai</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;height:100vh;overflow:hidden;display:flex;flex-direction:column;background:#e8e8e8}
+
+/* TOP BAR */
+#topbar{height:54px;background:#0f1117;display:flex;align-items:center;gap:10px;padding:0 14px;flex-shrink:0;z-index:200;box-shadow:0 2px 8px rgba(0,0,0,.4);overflow-x:auto;overflow-y:hidden}
+#topbar::-webkit-scrollbar{height:3px}
+#topbar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:2px}
+.logo{color:#fff;font-weight:800;font-size:13px;white-space:nowrap;letter-spacing:-.3px;margin-right:4px}
+.logo span{color:#7c6af7}
+.sep{width:1px;height:26px;background:rgba(255,255,255,.12);flex-shrink:0}
+.flabel{color:rgba(255,255,255,.4);font-size:10px;white-space:nowrap;font-weight:600;letter-spacing:.4px;text-transform:uppercase}
+.pills{display:flex;gap:5px;flex-wrap:nowrap;align-items:center}
+.pill{padding:4px 10px;border-radius:20px;font-size:10px;font-weight:700;cursor:pointer;border:1.5px solid transparent;transition:all .15s;white-space:nowrap;user-select:none;letter-spacing:.1px}
+.cpill{color:#fff;opacity:.35}
+.cpill.on{opacity:1;border-color:rgba(255,255,255,.55)}
+.tpill{background:rgba(255,255,255,.07);color:rgba(255,255,255,.5);border-color:rgba(255,255,255,.1)}
+.tpill.on{background:rgba(255,255,255,.9);color:#0f1117;border-color:#fff}
+/* Group-mode toggle pills */
+.gmpill{padding:4px 12px;border-radius:20px;font-size:10px;font-weight:700;cursor:pointer;border:1.5px solid rgba(255,255,255,.15);color:rgba(255,255,255,.4);background:transparent;transition:all .15s;white-space:nowrap;user-select:none}
+.gmpill.on{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.45)}
+.zc{display:flex;align-items:center;gap:3px;margin-left:auto;flex-shrink:0}
+.zbtn{background:rgba(255,255,255,.1);border:none;color:#fff;width:26px;height:26px;border-radius:6px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.zbtn:hover{background:rgba(255,255,255,.22)}
+#zlbl{color:rgba(255,255,255,.55);font-size:10px;min-width:36px;text-align:center;font-weight:600}
+#prog{color:rgba(255,255,255,.35);font-size:9px;white-space:nowrap;margin-left:6px;font-weight:600}
+
+/* CANVAS WRAPPER */
+#wrap{flex:1;overflow:hidden;position:relative;cursor:grab;
+  background-color:#e8e8e8;
+  background-image:radial-gradient(circle,#c0c0c0 1px,transparent 1px);
+  background-size:22px 22px}
+#wrap.dragging{cursor:grabbing}
+#canvas{position:absolute;top:0;left:0;transform-origin:0 0;
+  padding:64px 64px 320px 64px;
+  display:flex;flex-direction:column;gap:80px;min-width:max-content}
+
+/* SECTION (one per page type OR per company) */
+.section{display:flex;flex-direction:column;gap:16px}
+.section-hdr{display:flex;align-items:center;gap:10px}
+.section-title{font-size:22px;font-weight:800;color:#111;letter-spacing:-.5px}
+.section-cnt{background:#d4d4d4;color:#555;padding:2px 9px;border-radius:12px;font-size:11px;font-weight:700}
+.cards-row{display:flex;gap:28px;align-items:flex-start}
+
+/* MOODBOARD FRAME CARD */
+.card{
+  width:460px;
+  flex-shrink:0;
+  background:#fff;
+  border-radius:14px;
+  box-shadow:0 2px 10px rgba(0,0,0,.09),0 0 0 1px rgba(0,0,0,.055);
+  overflow:hidden;
+  transition:box-shadow .2s,transform .2s;
+  display:flex;
+  flex-direction:column;
+}
+.card:hover{
+  box-shadow:0 6px 28px rgba(0,0,0,.15),0 0 0 1.5px rgba(0,0,0,.1);
+  transform:translateY(-4px)
+}
+.card.hidden{display:none!important}
+
+/* Thin label strip above screenshot */
+.card-label{
+  display:flex;align-items:center;gap:6px;
+  padding:9px 12px;
+  background:#fafafa;
+  border-bottom:1px solid rgba(0,0,0,.06);
+  flex-wrap:wrap;
+  flex-shrink:0;
+}
+.cbadge{
+  padding:4px 10px;border-radius:20px;
+  font-size:9.5px;font-weight:800;color:#fff;letter-spacing:.3px;flex-shrink:0;
+}
+.tbadge{
+  padding:3px 8px;border-radius:20px;
+  font-size:9px;font-weight:700;
+  background:#efefef;color:#555;flex-shrink:0;
+}
+.open-btn{
+  margin-left:auto;
+  padding:4px 11px;border-radius:7px;
+  font-size:10px;font-weight:700;
+  color:#333;background:#f0f0f5;
+  text-decoration:none;border:1px solid #ddd;
+  white-space:nowrap;transition:background .15s;flex-shrink:0;
+}
+.open-btn:hover{background:#e0e0ee;color:#000}
+
+/* Full-page screenshot area — no height cap */
+.shot-wrap{
+  width:100%;
+  background:#f4f4f4;
+  position:relative;
+  min-height:220px;
+  flex:1;
+}
+.shot-img{
+  width:100%;height:auto;
+  display:block;
+  opacity:0;transition:opacity .5s;
+}
+.shot-img.loaded{opacity:1}
+.shot-loader{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  color:#bbb;font-size:10px;pointer-events:none;
+  min-height:220px;
+}
+.loader-domain{font-size:9.5px;color:#ccc;font-weight:500}
+.spinner{
+  width:24px;height:24px;
+  border:2px solid #e0e0e0;border-top-color:#aaa;
+  border-radius:50%;animation:spin .75s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Hint */
+#hint{
+  position:fixed;bottom:14px;left:50%;transform:translateX(-50%);
+  background:rgba(0,0,0,.65);color:#fff;font-size:10px;
+  padding:6px 16px;border-radius:20px;pointer-events:none;z-index:300;
+  white-space:nowrap;transition:opacity .8s;
+}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div class="logo">🔍 Competitor <span>Moodboard</span></div>
+  <div class="sep"></div>
+  <span class="flabel">Company</span>
+  <div id="cpills" class="pills"></div>
+  <div class="sep"></div>
+  <span class="flabel">Type</span>
+  <div id="tpills" class="pills"></div>
+  <div class="sep"></div>
+  <span class="flabel">Group&nbsp;by</span>
+  <button class="gmpill on" id="gm-type"  onclick="setGroupMode('type')" >📂 Page Type</button>
+  <button class="gmpill"    id="gm-co"    onclick="setGroupMode('company')">🏢 Company</button>
+  <div class="zc">
+    <span id="prog"></span>
+    <button class="zbtn" onclick="adjustZoom(-.1)" title="Zoom out">−</button>
+    <span id="zlbl">22%</span>
+    <button class="zbtn" onclick="adjustZoom(.1)" title="Zoom in">+</button>
+    <button class="zbtn" onclick="resetView()" title="Reset view">⊙</button>
+  </div>
+</div>
+
+<div id="wrap"><div id="canvas"></div></div>
+<div id="hint">Drag to pan · Ctrl+Scroll to zoom</div>
+
+<script>
+/* ─── DATA ─── */
+const PAGES=[
+['Deepgram','api','Main','https://deepgram.com','Main landing — Voice AI platform for developers'],
+['Deepgram','api','Pricing','https://deepgram.com/pricing','Pricing tiers for STT / TTS API'],
+['Deepgram','api','API Docs','https://developers.deepgram.com','Developer documentation portal'],
+['Deepgram','api','Resource Hub','https://deepgram.com/learn','Learn hub — webinars, guides, case studies'],
+['Deepgram','api','Solution Page','https://deepgram.com/solutions/conversational-ai','Solution: Conversational AI & voicebots'],
+['Deepgram','api','Solution Page','https://deepgram.com/solutions/contact-centers','Solution: Contact Centers & CCaaS'],
+['Deepgram','api','Product Page','https://deepgram.com/product/voice-agent-api','Voice Agent API — real-time conversational agents'],
+['Deepgram','api','Webinar','https://offers.deepgram.com/build-enterprise-ready-voice-ai-with-aura-2-webinar','Webinar: Build enterprise voice AI with Aura-2'],
+['Deepgram','api','Webinar','https://offers.deepgram.com/learn-with-deepgram-webinar-series-deepgram-101','Webinar: Deepgram 101 — intro to the platform'],
+['Deepgram','api','Webinar On-Demand','https://offers.deepgram.com/learn-with-deepgram-webinar-series-deepgram-101-on-demand','On-demand: Deepgram 101'],
+['Deepgram','api','Webinar On-Demand','https://offers.deepgram.com/deep-dive-into-deepgram-webinar','On-demand: Deep Dive into Deepgram'],
+['Deepgram','api','Webinar On-Demand','https://offers.deepgram.com/product-showcase-nova-2-on-demand','Product Showcase: Nova-2 model'],
+['Deepgram','api','Webinar On-Demand','https://offers.deepgram.com/head-to-head-dg-vs-amazon-webinar-on-demand','On-demand: Deepgram vs Amazon Transcribe'],
+['Deepgram','api','Webinar On-Demand','https://offers.deepgram.com/what-makes-a-great-conversational-ai-experience-webinar-on-demand','On-demand: What makes great conversational AI?'],
+['Deepgram','api','Use Case Page','https://deepgram.com/learn/enterprise-voice-ai-use-cases','Enterprise Voice AI use cases deep dive'],
+['Deepgram','api','Blog Post','https://deepgram.com/learn/five-use-cases-for-voice-ai-agents-for-business-part-1','5 use cases for voice AI agents for business'],
+['Deepgram','api','Blog Post','https://deepgram.com/learn/deepgram-accelerates-into-2025','Deepgram 2025 momentum update'],
+['Deepgram','api','Customer Story','https://deepgram.com/customers/nasa','NASA customer case study'],
+['Deepgram','api','Customer Story','https://deepgram.com/learn/case-study/updateai','UpdateAI case study'],
+['Deepgram','api','Blog Post','https://deepgram.com/learn/aws-and-deepgram-the-foundation-that-makes-voice-ai-scale','AWS + Deepgram: scaling voice AI'],
+['ElevenLabs','dubbing','Main','https://elevenlabs.io','Main landing — AI audio platform'],
+['ElevenLabs','dubbing','Pricing','https://elevenlabs.io/pricing','Subscription and API pricing'],
+['ElevenLabs','dubbing','Blog','https://elevenlabs.io/blog','Blog hub'],
+['ElevenLabs','dubbing','Use Cases','https://elevenlabs.io/use-cases','Use cases overview'],
+['ElevenLabs','dubbing','Webinar Hub','https://elevenlabs.io/webinars','Webinar library'],
+['ElevenLabs','dubbing','Webinar','https://elevenlabs.io/webinars/elevenlabs-conversational-ai-webinar','Webinar: Conversational AI with ElevenLabs'],
+['ElevenLabs','dubbing','Webinar','https://elevenlabs.io/webinars/dubbing-studio-with-elevenlabs','Webinar: Dubbing Studio walkthrough'],
+['ElevenLabs','dubbing','Webinar','https://elevenlabs.io/webinars/getting-started-with-elevenlabs','Webinar: Getting Started with ElevenLabs'],
+['ElevenLabs','dubbing','Demo / Event','https://demoday.elevenlabs.io/','ElevenLabs Startup Demo Day'],
+['ElevenLabs','dubbing','Product Page','https://elevenlabs.io/dubbing','AI Dubbing product page'],
+['ElevenLabs','dubbing','API Docs','https://elevenlabs.io/docs/api-reference/introduction','API reference documentation'],
+['ElevenLabs','dubbing','Product Page','https://elevenlabs.io/agents/enterprise-conversational-ai','Enterprise Conversational AI agents'],
+['ElevenLabs','dubbing','Blog Post','https://elevenlabs.io/blog/eleven-v3','Eleven v3 model launch post'],
+['ElevenLabs','dubbing','Webinar Recap','https://elevenlabs.io/blog/webinar-recap-the-future-of-ai-agents-for-retailers-and-marketplaces','Webinar recap: AI agents for retail'],
+['ElevenLabs','dubbing','Blog Post','https://elevenlabs.io/blog/elevenlabs-alternatives','ElevenLabs alternatives comparison'],
+['Gladia','api','Main','https://gladia.io','Main landing — Speech AI API'],
+['Gladia','api','Pricing','https://gladia.io/pricing','API pricing page'],
+['Gladia','api','API Docs','https://docs.gladia.io','Developer documentation'],
+['Gladia','api','Blog','https://gladia.io/blog','Blog hub'],
+['Gladia','api','Resource Library','https://gladia.io/library','Webinars, eBooks, and case studies library'],
+['Gladia','api','Demo Request','https://www.gladia.io/demo-request','Book a personalized demo'],
+['Gladia','api','Product Page','https://www.gladia.io/product/real-time','Product: Real-Time Transcription API'],
+['Gladia','api','Use Case Page','https://gladia.io/use-cases/customer-experience','Use case: Customer Experience'],
+['Gladia','api','Use Case Page','https://gladia.io/use-cases/sales-enablement','Use case: Sales Enablement'],
+['Gladia','api','Use Case Page','https://gladia.io/use-cases/meeting-assistants','Use case: Meeting Assistants'],
+['Gladia','api','Blog Post','https://gladia.io/blog/building-better-voice-agents-thoughtly','Building voice agents with Thoughtly (recap)'],
+['Gladia','api','Blog Post','https://gladia.io/blog/best-speech-to-text-apis-in-2025','Best STT APIs in 2025'],
+['AssemblyAI','api','Main','https://assemblyai.com','Main landing — Speech AI API'],
+['AssemblyAI','api','Pricing','https://assemblyai.com/pricing','API pricing and plans'],
+['AssemblyAI','api','Products Overview','https://www.assemblyai.com/products','All products overview'],
+['AssemblyAI','api','Product Page','https://www.assemblyai.com/products/speech-to-text','Product: Speech-to-Text API'],
+['AssemblyAI','api','API Docs','https://assemblyai.com/docs','Developer documentation'],
+['AssemblyAI','api','Demo / Playground','https://www.assemblyai.com/playground','No-code playground for STT & audio intelligence'],
+['AssemblyAI','api','Events','https://www.assemblyai.com/topic/events','Events and hackathon listing'],
+['AssemblyAI','api','Blog','https://assemblyai.com/blog','Blog hub'],
+['AssemblyAI','api','Resource Collection','https://assemblyai.com/collection/build-and-learn','Build & Learn resource collection'],
+['AssemblyAI','api','Use Case Blog','https://assemblyai.com/blog/speech-to-text-use-cases','Speech-to-text use cases overview'],
+['AssemblyAI','api','Use Case Blog','https://assemblyai.com/blog/build-new-products-with-speech-ai-use-cases','Build products with Speech AI'],
+['AssemblyAI','api','Blog Post','https://assemblyai.com/blog/assemblyai-october-2025-releases','October 2025 product releases'],
+['AssemblyAI','api','Blog Post','https://assemblyai.com/blog/new-2025-insights-report-state-of-conversation-intelligence','2025 State of Conversation Intelligence Report'],
+['AssemblyAI','api','Use Case Blog','https://assemblyai.com/blog/speech-ai-for-sales-intelligence-platforms-how-to-use-ai','Speech AI for sales intelligence platforms'],
+['Speechmatics','api','Main','https://speechmatics.com','Main landing — Enterprise ASR'],
+['Speechmatics','api','Pricing','https://speechmatics.com/pricing','Pricing page'],
+['Speechmatics','api','Product Page','https://speechmatics.com/flow','Flow — real-time spoken language understanding'],
+['Speechmatics','api','Product Page','https://www.speechmatics.com/product/audio-events','Product: Audio Events — non-speech sound detection'],
+['Speechmatics','api','Research','https://www.speechmatics.com/research','Research & Innovation hub'],
+['Speechmatics','api','Events Hub','https://www.speechmatics.com/company/events','All events listing'],
+['Speechmatics','api','Webinar','https://www.speechmatics.com/company/events/discover-our-new-product-features','Webinar: Discover our new product features'],
+['Speechmatics','api','Blog','https://speechmatics.com/company/articles-and-news/articles','Articles and news hub'],
+['Speechmatics','api','Customer Stories','https://speechmatics.com/product/case-studies','Case studies listing'],
+['Speechmatics','api','Use Case Page','https://speechmatics.com/use-cases/ai-voice-agents','Use case: AI Voice Agents'],
+['Speechmatics','api','Blog Post','https://speechmatics.com/company/articles-and-news/voice-ai-in-2025-7-real-world-enterprise-use-cases-you-can-deploy-now','7 enterprise voice AI use cases for 2025'],
+['Wordly','live','Main','https://wordly.ai','Main landing — AI event translation'],
+['Wordly','live','Pricing','https://wordly.ai/pricing','Pricing and plans'],
+['Wordly','live','Blog','https://wordly.ai/blog','Blog hub'],
+['Wordly','live','Resources','https://wordly.ai/resources','Resources library'],
+['Wordly','live','Videos','https://www.wordly.ai/resources/videos','Video resources and demos'],
+['Wordly','live','Product Page','https://wordly.ai/real-time-translation','Real-time translation feature page'],
+['Wordly','live','Product Page','https://wordly.ai/live-translation','Live translation product page'],
+['Wordly','live','Product Page','https://wordly.ai/wordly-platform','Wordly Platform overview'],
+['Wordly','live','Blog Post','https://wordly.ai/blog/wordly-5-million-users-inc-5000','Wordly reaches 5M users + Inc 5000'],
+['Wordly','live','Blog Post','https://wordly.ai/blog/enterprise-translation-management','Enterprise translation management guide'],
+['Wordly','live','Blog Post','https://wordly.ai/blog/trusted-ai-translation','Trusted AI translation best practices'],
+['Wordly','live','Blog Post','https://www.wordly.ai/blog/wordly-live-translation-mpi-gmid-2025','Wordly powers Global Meetings Industry Day 2025'],
+['Wordly','live','Event Coverage','https://www.wordly.ai/blog/voice-translator-app-cmee-2025','Voice translator at CMEE 2025 event'],
+['Wordly','live','Product Update','https://www.wordly.ai/blog/wordly-ai-translation-march-2025-update','March 2025 product updates'],
+['KUDO','live','Main','https://kudo.ai','Main landing — Multilingual meeting platform'],
+['KUDO','live','Pricing','https://kudo.ai/pricing-plans-and-features/','Pricing plans and features'],
+['KUDO','live','Solution Page','https://kudo.ai/solutions/live-speech-translation-online-meeting-platform/','Solution: Live Speech Translation for meetings'],
+['KUDO','live','Product Page','https://kudo.ai/solutions/kudo-ai-speech-translator/','Product: KUDO AI Speech Translator (60+ languages)'],
+['KUDO','live','Webinar','https://pages.kudo.ai/interpreter-event','Webinar: Hands-on test-drive for interpreters'],
+['KUDO','live','Newsroom','https://kudo.ai/newsroom/','Press releases and news hub'],
+['KUDO','live','Press Release','https://kudo.ai/newsroom/press-release/kudo-ai-voice-upgrade-2025/','Press release: KUDO upgrades AI voices 2025'],
+['KUDO','live','Press Release','https://kudo.ai/newsroom/press-release/new-languages-conversational-ai-translation-and-integration-of-llm-kudo-2024-product-updates/','2024 updates: new languages + LLM integration'],
+['KUDO','live','Partner Page','https://kudo.ai/become-an-interpreter/','Become a KUDO interpreter — partner funnel'],
+['Interprefy','live','Main','https://interprefy.com','Main landing — Remote simultaneous interpreting'],
+['Interprefy','live','Pricing','https://interprefy.com/pricing','Pricing page'],
+['Interprefy','live','Use Cases','https://interprefy.com/solutions/use-cases','Solutions and use cases overview'],
+['Interprefy','live','Use Case Page','https://www.interprefy.com/solutions/use-cases/webinars-and-online-events','Use case: Multilingual Webinars & Online Events'],
+['Interprefy','live','Customer Stories','https://interprefy.com/customer-stories','Customer stories listing'],
+['Interprefy','live','Customer Story','https://www.interprefy.com/customer-stories/dlc-events-enhances-emt-global-meeting-2024-with-interprefy-ai','Case study: EMT Global Meeting 2024 with AI'],
+['Interprefy','live','Integration Page','https://www.interprefy.com/solutions/integrations/on24','Integration: Make ON24 webinars multilingual'],
+['Interprefy','live','Resources','https://interprefy.com/resources','Resources hub'],
+['Interprefy','live','Webinar Library','https://www.interprefy.com/resources/webinars-and-ebooks','Webinars and eBooks library'],
+['Interprefy','live','Webinar','https://www.interprefy.com/interprefy-ai-1year-anniversary','On-demand webinar: Interprefy AI 1-year anniversary'],
+['Interprefy','live','News','https://interprefy.com/resources/press/companynews/interprefy-recognised-by-slator-among-top-language-ai-use-cases-in-2025','Slator: top language AI use cases 2025'],
+['Interprefy','live','Blog Post','https://interprefy.com/resources/blog/a-decade-of-innovation-how-interprefy-shaped-global-communication-in-2025','10 years of innovation — 2025 review'],
+['Interprefy','live','Product Page','https://www.interprefy.com/solutions/event-ai-speech-translator','AI Speech Translator — real-time live translation for enterprise events'],
+['Interprefy','live','Product Page','https://www.interprefy.com/interprefy-agent','Interprefy Agent — automated AI translation connector for online meetings'],
+['Rask.ai','dubbing','Main','https://rask.ai','Main landing — AI video dubbing and localization'],
+['Rask.ai','dubbing','Pricing','https://rask.ai/pricing','Pricing page'],
+['Rask.ai','dubbing','Blog','https://rask.ai/blog','Blog hub'],
+['Rask.ai','dubbing','Customer Stories','https://rask.ai/customer-stories','Customer stories listing'],
+['Rask.ai','dubbing','Solution Page','https://www.rask.ai/localization-agencies','Solution: AI dubbing for localization agencies'],
+['Rask.ai','dubbing','Enterprise','https://www.rask.ai/enterprise','Enterprise page — custom plans & solutions'],
+['Rask.ai','dubbing','Webinar Recap','https://www.rask.ai/blog/webinar-recap-key-insights-on-youtube-localization-and-monetization','Webinar recap: YouTube localization & monetization'],
+['Rask.ai','dubbing','Webinar Recap','https://www.rask.ai/blog/webinar-recap-content-localization-for-business-in-2024','Webinar recap: Content localization for business 2024'],
+['Rask.ai','dubbing','Blog Post','https://rask.ai/blog/how-rask-ai-platform-assists-founders-to-grow-their-business','How Rask AI helps founders grow their business'],
+['Rask.ai','dubbing','Customer Story','https://rask.ai/customer-stories','Customer stories hub'],
+['Deepdub','dubbing','Main','https://deepdub.ai','Main landing — AI dubbing for content creators'],
+['Deepdub','dubbing','Customer Stories','https://deepdub.ai/case-studies','Case studies listing'],
+['Deepdub','dubbing','Solution Page','https://deepdub.ai/solution/media-entertainment','Solution: Media & Entertainment'],
+['Deepdub','dubbing','Events Hub','https://deepdub.ai/events','Events and conferences listing'],
+['Deepdub','dubbing','Press / News','https://deepdub.ai/press-release-and-news','Press releases and company news'],
+['Camb.ai','dubbing','Main','https://camb.ai','Main landing — AI dubbing platform'],
+['Camb.ai','dubbing','Pricing','https://camb.ai/pricing','Pricing and plans'],
+['Camb.ai','dubbing','API Docs','https://docs.camb.ai','Developer documentation'],
+['Camb.ai','dubbing','Blog Post','https://camb.ai/blog-post/rask-ai-alternatives','Rask AI alternatives comparison'],
+['Azure Speech','enterprise','Main','https://azure.microsoft.com/en-us/products/ai-services/ai-speech','Azure AI Speech product page'],
+['Azure Speech','enterprise','Pricing','https://azure.microsoft.com/en-us/pricing/details/cognitive-services/speech-services/','Pricing for Speech Services'],
+['Azure Speech','enterprise','Product Page','https://azure.microsoft.com/en-us/products/cognitive-services/speech-translation','Product: Speech Translation'],
+['Azure Speech','enterprise','Customer Stories','https://azure.microsoft.com/en-us/resources/customer-stories/','Customer stories and case studies'],
+['Azure Speech','enterprise','API Docs','https://learn.microsoft.com/en-us/azure/ai-services/speech-service/overview','Azure Speech Service overview (MS Learn)'],
+['Azure Speech','enterprise','API Docs','https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-to-text','Speech-to-Text documentation (MS Learn)'],
+['Azure Speech','enterprise','Blog Post','https://azure.microsoft.com/en-us/blog/improve-speechtotext-accuracy-with-azure-custom-speech/','Improve STT accuracy with Custom Speech'],
+['Azure Speech','enterprise','Blog Post','https://azure.microsoft.com/en-us/blog/from-idea-to-impact-real-world-success-stories-of-building-intelligent-apps-with-azure/','Real-world Azure intelligent app success stories'],
+['Azure Speech','enterprise','Blog Post','https://azure.microsoft.com/en-us/blog/from-teams-to-powerpoint-10-ways-azure-ai-enhances-the-microsoft-apps-we-use-everyday/','10 ways Azure AI enhances Microsoft 365 apps'],
+];
+
+/* ─── COMPANY COLORS ─── */
+const CC={
+  'Deepgram':'#0ea5e9','ElevenLabs':'#f97316','Gladia':'#8b5cf6',
+  'AssemblyAI':'#ef4444','Speechmatics':'#10b981','Wordly':'#f59e0b',
+  'KUDO':'#ec4899','Interprefy':'#06b6d4','Rask.ai':'#84cc16',
+  'Deepdub':'#6366f1','Camb.ai':'#14b8a6',
+  'Azure Speech':'#0078d4'
+};
+
+/* ─── TYPE → GROUP MAPPING ─── */
+const TG={
+  'Main':'main','Pricing':'pricing',
+  'Product Page':'product','Solution Page':'product','Products Overview':'product',
+  'Enterprise':'product','Partner Page':'product','Integration Page':'product',
+  'Webinar':'webinar','Webinar Hub':'webinar','Webinar Library':'webinar',
+  'Webinar On-Demand':'webinar','Webinar Recap':'webinar','Demo / Event':'webinar',
+  'Use Cases':'usecase','Use Case Page':'usecase','Use Case Blog':'usecase',
+  'Demo':'demo','Demo Request':'demo','Demo / Playground':'demo',
+  'Blog':'blog','Blog Post':'blog','Event Coverage':'blog','Product Update':'blog',
+  'Customer Stories':'customers','Customer Story':'customers',
+  'API Docs':'docs','Resource Hub':'docs','Resources':'docs',
+  'Resource Library':'docs','Resource Collection':'docs','Videos':'docs',
+  'Research':'docs','Newsroom':'events',
+  'Events':'events','Events Hub':'events','News':'events',
+  'Press Release':'events','Press / News':'events','Resource':'docs',
+};
+
+const GROUPS=[
+  {id:'main',   e:'🏠', l:'Main Pages'},
+  {id:'pricing',e:'💰', l:'Pricing Pages'},
+  {id:'product',e:'⚡', l:'Product & Solutions'},
+  {id:'webinar',e:'🎙', l:'Webinars & On-Demand'},
+  {id:'usecase',e:'🎯', l:'Use Cases'},
+  {id:'demo',   e:'🖥', l:'Demos & Playgrounds'},
+  {id:'blog',   e:'📝', l:'Blog Posts'},
+  {id:'customers',e:'🏆',l:'Customer Stories'},
+  {id:'docs',   e:'📚', l:'Docs & Resources'},
+  {id:'events', e:'📰', l:'News, Press & Events'},
+];
+
+function gid(t){return TG[t]||'blog'}
+
+/* ─── LOCAL SCREENSHOT PATHS ────────────────────────────────────────────────
+   Returns {jpg, webp} for each page entry.
+   Mirrors the naming in take_screenshots.py:
+     safe(s) = s.trim().replace(/[^\w-]/g,'_').replace(/^_+|_+$/g,'')
+     base    = ./screenshots/{safe(company)}/{idx:02d}_{safe(type)}
+   ─────────────────────────────────────────────────────────────────────── */
+const safe = s => s.trim().replace(/[^\w-]/g,'_').replace(/^_+|_+$/g,'');
+
+const LOCAL_PATHS = (() => {
+  const idx = {};
+  return PAGES.map(([co,,type]) => {
+    idx[co] = (idx[co] || 0);
+    const i = idx[co]++;
+    const base = `./screenshots/${safe(co)}/${String(i).padStart(2,'0')}_${safe(type)}`;
+    return { jpg: base + '.jpg', webp: base + '.webp' };
+  });
+})();
+
+/* ─── STATE ─── */
+const companies = [...new Set(PAGES.map(p => p[0]))];
+let aC = new Set(companies);
+let aG = new Set(GROUPS.map(g => g.id));
+let groupMode = 'type'; // 'type' | 'company'
+
+/* ─── GROUP MODE SWITCHER ─── */
+function setGroupMode(mode) {
+  groupMode = mode;
+  document.getElementById('gm-type').classList.toggle('on', mode === 'type');
+  document.getElementById('gm-co').classList.toggle('on', mode === 'company');
+  buildBoard();
+  applyFilter();
+}
+
+/* ─── BUILD FILTER PILLS ─── */
+function buildFilters(){
+  const cp = document.getElementById('cpills');
+  companies.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'pill cpill on';
+    b.textContent = c;
+    b.style.background = CC[c] || '#888';
+    b.dataset.c = c;
+    b.onclick = () => {
+      if(aC.has(c)){ aC.delete(c); b.classList.remove('on') }
+      else { aC.add(c); b.classList.add('on') }
+      applyFilter();
+    };
+    cp.appendChild(b);
+  });
+
+  const tp = document.getElementById('tpills');
+  GROUPS.forEach(g => {
+    const b = document.createElement('button');
+    b.className = 'pill tpill on';
+    b.textContent = g.e + ' ' + g.l;
+    b.dataset.g = g.id;
+    b.onclick = () => {
+      if(aG.has(g.id)){ aG.delete(g.id); b.classList.remove('on') }
+      else { aG.add(g.id); b.classList.add('on') }
+      applyFilter();
+    };
+    tp.appendChild(b);
+  });
+}
+
+/* ─── CARD HTML FACTORY ─── */
+function makeCard(co, type, url, paths) {
+  const col = CC[co] || '#888';
+  const jpgPath  = paths ? paths.jpg  : '';
+  const webpPath = paths ? paths.webp : '';
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.dataset.co = co;
+  card.dataset.g  = gid(type);
+  card.innerHTML = `
+    <div class="card-label">
+      <span class="cbadge" style="background:${col}">${co}</span>
+      <span class="tbadge">${type}</span>
+      <a class="open-btn" href="${url}" target="_blank" rel="noopener">↗ Open</a>
+    </div>
+    <div class="shot-wrap">
+      <div class="shot-loader pending-loader">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" style="opacity:.35"><rect x="3" y="3" width="18" height="18" rx="3" stroke="#999" stroke-width="1.5"/><path d="M3 9h18M9 21V9" stroke="#999" stroke-width="1.5"/></svg>
+        <span style="font-size:9px;color:#bbb;text-align:center;line-height:1.4;max-width:160px">Screenshot pending<br><span style="color:#d0d0d0">run take_screenshots.py first</span></span>
+      </div>
+      <img class="shot-img" src="${webpPath}" alt="${type}"
+           onload="this.classList.add('loaded');this.closest('.shot-wrap').querySelector('.shot-loader').style.display='none'"
+           onerror="if(this.src&&this.src.endsWith('.webp')){this.src='${jpgPath}'}else{this.style.display='none'}">
+    </div>`;
+  return card;
+}
+
+/* ─── BUILD BY PAGE TYPE (original layout) ─── */
+function buildByType() {
+  const cv = document.getElementById('canvas');
+  cv.innerHTML = '';
+
+  GROUPS.forEach(g => {
+    const pages = PAGES.filter(p => gid(p[2]) === g.id);
+    if (!pages.length) return;
+
+    const sec = document.createElement('div');
+    sec.className = 'section';
+    sec.dataset.g = g.id;
+    sec.innerHTML = `<div class="section-hdr">
+      <span class="section-title">${g.e} ${g.l}</span>
+      <span class="section-cnt">${pages.length}</span>
+    </div>`;
+
+    const row = document.createElement('div');
+    row.className = 'cards-row';
+
+    pages.forEach(([co,,type,url]) => {
+      const globalIdx = PAGES.findIndex(p => p[3] === url);
+      const paths = globalIdx >= 0 ? LOCAL_PATHS[globalIdx] : null;
+      row.appendChild(makeCard(co, type, url, paths));
+    });
+
+    sec.appendChild(row);
+    cv.appendChild(sec);
+  });
+}
+
+/* ─── BUILD BY COMPANY ─── */
+function buildByCompany() {
+  const cv = document.getElementById('canvas');
+  cv.innerHTML = '';
+
+  companies.forEach(co => {
+    const pages = PAGES.filter(p => p[0] === co);
+    if (!pages.length) return;
+
+    const col = CC[co] || '#888';
+    const sec = document.createElement('div');
+    sec.className = 'section';
+    sec.dataset.co = co;
+    // Give section a data-g of 'ALL' (filtered at card level, not section level)
+    sec.innerHTML = `<div class="section-hdr">
+      <span class="section-title" style="color:${col}">● ${co}</span>
+      <span class="section-cnt">${pages.length}</span>
+    </div>`;
+
+    const row = document.createElement('div');
+    row.className = 'cards-row';
+
+    pages.forEach(([,,type,url]) => {
+      const globalIdx = PAGES.findIndex(p => p[3] === url);
+      const paths = globalIdx >= 0 ? LOCAL_PATHS[globalIdx] : null;
+      row.appendChild(makeCard(co, type, url, paths));
+    });
+
+    sec.appendChild(row);
+    cv.appendChild(sec);
+  });
+}
+
+/* ─── BUILD BOARD (dispatches by mode) ─── */
+function buildBoard() {
+  if (groupMode === 'company') buildByCompany();
+  else buildByType();
+}
+
+/* ─── COUNT LOADED ─── */
+function countLoaded(){
+  const loaded = document.querySelectorAll('.shot-img.loaded').length;
+  const total  = document.querySelectorAll('.shot-img').length;
+  const el = document.getElementById('prog');
+  if(loaded > 0) el.textContent = loaded+'/'+total+' loaded';
+  else if(total > 0) el.textContent = 'run take_screenshots.py';
+}
+setTimeout(countLoaded, 1500);
+setTimeout(countLoaded, 4000);
+
+/* ─── FILTER ─── */
+function applyFilter(){
+  // Always hide/show cards by both company and type-group
+  document.querySelectorAll('.card').forEach(c => {
+    c.classList.toggle('hidden', !aC.has(c.dataset.co) || !aG.has(c.dataset.g));
+  });
+
+  if (groupMode === 'type') {
+    // Sections keyed by data-g
+    document.querySelectorAll('.section').forEach(s => {
+      const show = aG.has(s.dataset.g) &&
+        [...s.querySelectorAll('.card')].some(c => !c.classList.contains('hidden'));
+      s.style.display = show ? '' : 'none';
+    });
+  } else {
+    // Sections keyed by data-co
+    document.querySelectorAll('.section').forEach(s => {
+      const show = aC.has(s.dataset.co) &&
+        [...s.querySelectorAll('.card')].some(c => !c.classList.contains('hidden'));
+      s.style.display = show ? '' : 'none';
+    });
+  }
+}
+
+/* ─── PAN + ZOOM ─── */
+const wrap   = document.getElementById('wrap');
+const canvas = document.getElementById('canvas');
+let tx=60, ty=60, scale=0.22;
+const MIN=0.06, MAX=3;
+
+function applyT(){
+  canvas.style.transform = `translate(${tx}px,${ty}px) scale(${scale})`;
+  document.getElementById('zlbl').textContent = Math.round(scale*100)+'%';
+}
+
+function adjustZoom(delta){
+  const cx=wrap.clientWidth/2, cy=wrap.clientHeight/2;
+  const ns=Math.max(MIN,Math.min(MAX,scale+delta));
+  const r=ns/scale;
+  tx=cx-r*(cx-tx); ty=cy-r*(cy-ty);
+  scale=ns; applyT();
+}
+
+function resetView(){ tx=60; ty=60; scale=0.22; applyT(); }
+
+wrap.addEventListener('wheel', e => {
+  e.preventDefault();
+  if(e.ctrlKey||e.metaKey){
+    const rect=wrap.getBoundingClientRect();
+    const cx=e.clientX-rect.left, cy=e.clientY-rect.top;
+    const d=e.deltaY>0?-0.06:0.06;
+    const ns=Math.max(MIN,Math.min(MAX,scale+d));
+    const r=ns/scale;
+    tx=cx-r*(cx-tx); ty=cy-r*(cy-ty);
+    scale=ns;
+  } else {
+    tx-=e.deltaX; ty-=e.deltaY;
+  }
+  applyT();
+},{passive:false});
+
+let drag=false, lx=0, ly=0;
+wrap.addEventListener('mousedown', e => {
+  if(e.button!==0) return;
+  drag=true; lx=e.clientX; ly=e.clientY;
+  wrap.classList.add('dragging');
+});
+window.addEventListener('mousemove', e => {
+  if(!drag) return;
+  tx+=e.clientX-lx; ty+=e.clientY-ly;
+  lx=e.clientX; ly=e.clientY;
+  applyT();
+});
+window.addEventListener('mouseup', () => { drag=false; wrap.classList.remove('dragging'); });
+
+// Touch support
+let ld=0;
+wrap.addEventListener('touchstart', e => {
+  if(e.touches.length===1){ lx=e.touches[0].clientX; ly=e.touches[0].clientY; }
+  if(e.touches.length===2){
+    const dx=e.touches[0].clientX-e.touches[1].clientX;
+    const dy=e.touches[0].clientY-e.touches[1].clientY;
+    ld=Math.hypot(dx,dy);
+  }
+},{passive:true});
+wrap.addEventListener('touchmove', e => {
+  e.preventDefault();
+  if(e.touches.length===1){
+    tx+=e.touches[0].clientX-lx; ty+=e.touches[0].clientY-ly;
+    lx=e.touches[0].clientX; ly=e.touches[0].clientY;
+    applyT();
+  }
+  if(e.touches.length===2){
+    const dx=e.touches[0].clientX-e.touches[1].clientX;
+    const dy=e.touches[0].clientY-e.touches[1].clientY;
+    const d=Math.hypot(dx,dy);
+    scale=Math.max(MIN,Math.min(MAX,scale*(d/ld)));
+    ld=d; applyT();
+  }
+},{passive:false});
+
+/* ─── INIT ─── */
+buildFilters();
+buildBoard();
+applyT();
+
+setTimeout(() => { document.getElementById('hint').style.opacity='0'; }, 4000);
+</script>
+</body>
+</html>
