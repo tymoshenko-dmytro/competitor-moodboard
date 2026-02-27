@@ -1,0 +1,20 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Temp Office files
+~$*
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# URL check reports
+report.txt
+
+# Analysis docs (keep separate from moodboard repo)
+Palabra_AI_Competitive_Analysis*.docx
+Palabra_AI_Competitive_Analysis*.xlsx
+Competitive_URLs_Verified.xlsx
